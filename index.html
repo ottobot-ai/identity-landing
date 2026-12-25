@@ -1,1320 +1,294 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OttoChain — Digital Trust Commons</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        
-        :root {
-            --bg: #050508;
-            --text: #ffffff;
-            --text-muted: #94a3b8;
-            --accent: #8b5cf6;
-            --accent2: #06b6d4;
-            --accent3: #ec4899;
-            --glass: rgba(255,255,255,0.03);
-            --glass-border: rgba(255,255,255,0.08);
-        }
-        
-        html { scroll-behavior: smooth; }
-        
-        body {
-            font-family: 'Inter', -apple-system, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            overflow-x: hidden;
-            line-height: 1.6;
-        }
-        
-        /* Animated gradient mesh */
-        .bg-mesh {
-            position: fixed;
-            inset: 0;
-            z-index: -2;
-            background: 
-                radial-gradient(ellipse 80% 50% at 20% 30%, rgba(139, 92, 246, 0.15), transparent 50%),
-                radial-gradient(ellipse 60% 40% at 80% 20%, rgba(6, 182, 212, 0.12), transparent 50%),
-                radial-gradient(ellipse 50% 50% at 60% 80%, rgba(236, 72, 153, 0.1), transparent 50%);
-            animation: meshMove 25s ease-in-out infinite alternate;
-        }
-        
-        @keyframes meshMove {
-            0% { transform: scale(1) rotate(0deg); }
-            100% { transform: scale(1.15) rotate(2deg); }
-        }
-        
-        /* Floating orbs */
-        .orb {
-            position: fixed;
-            border-radius: 50%;
-            filter: blur(100px);
-            opacity: 0.3;
-            pointer-events: none;
-            z-index: -1;
-            animation: float 20s ease-in-out infinite;
-        }
-        
-        .orb-1 { width: 600px; height: 600px; background: var(--accent); top: -15%; left: 15%; }
-        .orb-2 { width: 500px; height: 500px; background: var(--accent2); top: 40%; right: -10%; animation-delay: -7s; }
-        .orb-3 { width: 450px; height: 450px; background: var(--accent3); bottom: -15%; left: 25%; animation-delay: -14s; }
-        
-        @keyframes float {
-            0%, 100% { transform: translate(0, 0) scale(1); }
-            33% { transform: translate(40px, -40px) scale(1.05); }
-            66% { transform: translate(-30px, 30px) scale(0.95); }
-        }
-        
-        /* Matrix rain canvas */
-        #matrix {
-            position: fixed;
-            top: 0;
-            left: 0;
-            z-index: -1;
-            opacity: 0.08;
-            pointer-events: none;
-        }
-        
-        /* Cursor glow */
-        .cursor-glow {
-            position: fixed;
-            width: 500px;
-            height: 500px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(139, 92, 246, 0.12), transparent 70%);
-            pointer-events: none;
-            z-index: 0;
-            transform: translate(-50%, -50%);
-            transition: opacity 0.3s;
-        }
-        
-        /* Glass morphism */
-        .glass {
-            background: var(--glass);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--glass-border);
-            border-radius: 20px;
-        }
-        
-        /* Container */
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 24px;
-        }
-        
-        /* Nav */
-        nav {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 100;
-            padding: 16px 24px;
-            background: rgba(5, 5, 8, 0.8);
-            backdrop-filter: blur(20px);
-            border-bottom: 1px solid var(--glass-border);
-        }
-        
-        nav .container {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        
-        .logo {
-            font-weight: 700;
-            font-size: 1.15rem;
-            letter-spacing: -0.02em;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            text-decoration: none;
-            color: var(--text);
-        }
-        
-        .logo-img {
-            width: 28px;
-            height: 28px;
-            border-radius: 6px;
-        }
-        
-        .nav-links {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-        }
-        
-        .nav-links a {
-            color: var(--text-muted);
-            text-decoration: none;
-            font-size: 0.9rem;
-            font-weight: 450;
-            padding: 10px 16px;
-            border-radius: 10px;
-            transition: all 0.2s;
-        }
-        
-        .nav-links a:hover {
-            color: var(--text);
-            background: var(--glass);
-        }
-        
-        .nav-cta {
-            background: linear-gradient(135deg, var(--accent), var(--accent2)) !important;
-            color: white !important;
-            font-weight: 500 !important;
-        }
-        
-        .nav-cta:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 10px 30px -10px rgba(139, 92, 246, 0.4);
-        }
-        
-        @media (max-width: 768px) {
-            .nav-links a:not(.nav-cta) { display: none; }
-        }
-        
-        /* Hero */
-        .hero {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            padding: 140px 24px 100px;
-            position: relative;
-        }
-        
-        .hero-grid {
-            display: grid;
-            grid-template-columns: 1.1fr 0.9fr;
-            gap: 60px;
-            align-items: center;
-            width: 100%;
-        }
-        
-        @media (max-width: 1100px) {
-            .hero-grid {
-                grid-template-columns: 1fr;
-                text-align: center;
-            }
-            .hero-content { order: 1; }
-            .network-widget { display: none; }
-        }
-        
-        .hero-content {
-            animation: fadeUp 0.6s ease-out;
-        }
-        
-        .hero-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            padding: 10px 20px;
-            margin-bottom: 24px;
-            font-size: 0.9rem;
-            font-weight: 500;
-            color: var(--accent);
-        }
-        
-        .hero-badge::before {
-            content: '';
-            width: 8px;
-            height: 8px;
-            background: var(--accent);
-            border-radius: 50%;
-            box-shadow: 0 0 12px var(--accent);
-            animation: pulse 2s ease-in-out infinite;
-        }
-        
-        @keyframes pulse {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.5; transform: scale(1.3); }
-        }
-        
-        .hero h1 {
-            font-size: clamp(2.5rem, 5vw, 4rem);
-            font-weight: 800;
-            letter-spacing: -0.035em;
-            line-height: 1.1;
-            margin-bottom: 24px;
-        }
-        
-        .gradient-text {
-            background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 50%, var(--accent3) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            background-size: 200% auto;
-            animation: gradientShift 4s ease-in-out infinite;
-        }
-        
-        @keyframes gradientShift {
-            0%, 100% { background-position: 0% center; }
-            50% { background-position: 100% center; }
-        }
-        
-        .hero-subtitle {
-            font-size: clamp(1.1rem, 2.5vw, 1.35rem);
-            color: var(--text-muted);
-            max-width: 650px;
-            line-height: 1.7;
-            margin-bottom: 20px;
-            animation: fadeUp 0.6s ease-out 0.2s backwards;
-        }
-        
-        .hero-typing {
-            font-size: 1.1rem;
-            color: var(--accent2);
-            margin-bottom: 40px;
-            min-height: 1.6em;
-            animation: fadeUp 0.6s ease-out 0.25s backwards;
-        }
-        
-        .typing-cursor {
-            display: inline-block;
-            width: 2px;
-            height: 1.1em;
-            background: var(--accent2);
-            margin-left: 2px;
-            animation: blink 1s step-end infinite;
-            vertical-align: text-bottom;
-        }
-        
-        @keyframes blink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0; }
-        }
-        
-        .hero-ctas {
-            display: flex;
-            gap: 16px;
-            flex-wrap: wrap;
-        }
-        
-        @media (max-width: 1100px) {
-            .hero-ctas { justify-content: center; }
-        }
-        
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        
-        .btn {
-            padding: 16px 32px;
-            border-radius: 100px;
-            font-weight: 600;
-            font-size: 1rem;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            transition: all 0.25s ease;
-            cursor: pointer;
-            border: none;
-            font-family: inherit;
-        }
-        
-        .btn-primary {
-            background: linear-gradient(135deg, var(--accent), var(--accent2));
-            color: white;
-            box-shadow: 0 8px 32px -8px rgba(139, 92, 246, 0.5);
-        }
-        
-        .btn-primary:hover {
-            transform: translateY(-3px) scale(1.02);
-            box-shadow: 0 16px 48px -8px rgba(139, 92, 246, 0.6);
-        }
-        
-        .btn-secondary {
-            background: var(--glass);
-            backdrop-filter: blur(10px);
-            border: 1px solid var(--glass-border);
-            color: white;
-        }
-        
-        .btn-secondary:hover {
-            background: rgba(255,255,255,0.08);
-            border-color: var(--accent);
-            transform: translateY(-3px);
-        }
-        
-        /* Sections */
-        section {
-            padding: 120px 0;
-            position: relative;
-        }
-        
-        .section-header {
-            text-align: center;
-            margin-bottom: 64px;
-        }
-        
-        .section-label {
-            font-size: 0.85rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.12em;
-            color: var(--accent);
-            margin-bottom: 16px;
-            display: block;
-        }
-        
-        .section-header h2 {
-            font-size: clamp(2rem, 5vw, 3rem);
-            font-weight: 700;
-            letter-spacing: -0.03em;
-            margin-bottom: 16px;
-        }
-        
-        .section-header p {
-            font-size: 1.15rem;
-            color: var(--text-muted);
-            max-width: 600px;
-            margin: 0 auto;
-        }
-        
-        /* Problem Grid */
-        .problem-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 20px;
-        }
-        
-        @media (max-width: 768px) {
-            .problem-grid { grid-template-columns: 1fr; }
-        }
-        
-        .problem-card {
-            padding: 32px;
-            position: relative;
-            overflow: hidden;
-            transition: all 0.4s ease;
-        }
-        
-        .problem-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, var(--accent3), transparent);
-            opacity: 0;
-            transition: opacity 0.4s;
-        }
-        
-        .problem-card:hover::before { opacity: 1; }
-        
-        .problem-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(236, 72, 153, 0.3);
-        }
-        
-        .problem-number {
-            font-size: 0.75rem;
-            font-weight: 700;
-            color: var(--accent3);
-            margin-bottom: 16px;
-            letter-spacing: 0.1em;
-        }
-        
-        .problem-card h3 {
-            font-size: 1.25rem;
-            font-weight: 600;
-            margin-bottom: 12px;
-            letter-spacing: -0.01em;
-        }
-        
-        .problem-card p {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-            line-height: 1.7;
-        }
-        
-        /* Quote */
-        .quote-section {
-            padding: 100px 24px;
-            text-align: center;
-        }
-        
-        .big-quote {
-            font-size: clamp(1.4rem, 4vw, 2.25rem);
-            font-weight: 500;
-            max-width: 800px;
-            margin: 0 auto;
-            line-height: 1.5;
-            letter-spacing: -0.02em;
-        }
-        
-        .big-quote .highlight {
-            color: var(--accent2);
-            position: relative;
-        }
-        
-        .big-quote .highlight::after {
-            content: '';
-            position: absolute;
-            bottom: -4px;
-            left: 0;
-            right: 0;
-            height: 2px;
-            background: linear-gradient(90deg, var(--accent), var(--accent2));
-            border-radius: 2px;
-        }
-        
-        /* Solution Grid */
-        .solution-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 16px;
-        }
-        
-        @media (max-width: 900px) { .solution-grid { grid-template-columns: repeat(2, 1fr); } }
-        @media (max-width: 500px) { .solution-grid { grid-template-columns: 1fr; } }
-        
-        .solution-card {
-            padding: 28px 24px;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-            transition: all 0.35s ease;
-        }
-        
-        .solution-card::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(180deg, rgba(139, 92, 246, 0.08), transparent);
-            opacity: 0;
-            transition: opacity 0.35s;
-        }
-        
-        .solution-card:hover::before { opacity: 1; }
-        
-        .solution-card:hover {
-            transform: translateY(-6px);
-            border-color: var(--accent);
-            box-shadow: 0 20px 40px -20px rgba(139, 92, 246, 0.3);
-        }
-        
-        .solution-icon {
-            width: 52px;
-            height: 52px;
-            margin: 0 auto 18px;
-            border-radius: 14px;
-            background: linear-gradient(135deg, var(--accent), var(--accent2));
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.4rem;
-            box-shadow: 0 8px 24px -8px rgba(139, 92, 246, 0.4);
-        }
-        
-        .solution-card h3 {
-            font-size: 1rem;
-            font-weight: 600;
-            margin-bottom: 8px;
-        }
-        
-        .solution-card p {
-            font-size: 0.875rem;
-            color: var(--text-muted);
-            line-height: 1.6;
-        }
-        
-        /* Apps - Rainbow border pills */
-        .apps-container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 24px;
-        }
-        
-        .apps-row {
-            display: flex;
-            justify-content: center;
-            gap: 14px;
-            flex-wrap: wrap;
-        }
-        
-        .app-pill {
-            padding: 16px 28px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            position: relative;
-            background: var(--bg);
-            border-radius: 100px;
-            border: none;
-        }
-        
-        .app-pill::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            padding: 2px;
-            background: linear-gradient(135deg, var(--accent), var(--accent2), var(--accent3), var(--accent));
-            background-size: 300% 300%;
-            border-radius: 100px;
-            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
-            opacity: 0.4;
-            transition: all 0.3s ease;
-        }
-        
-        .app-pill:hover::before,
-        .app-pill.active::before {
-            opacity: 1;
-            animation: borderGlow 3s ease-in-out infinite;
-        }
-        
-        @keyframes borderGlow {
-            0%, 100% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-        }
-        
-        .app-pill:hover,
-        .app-pill.active {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 32px -8px rgba(139, 92, 246, 0.3);
-        }
-        
-        .app-pill svg {
-            width: 20px;
-            height: 20px;
-            color: var(--accent);
-        }
-        
-        .app-pill.active svg {
-            color: var(--accent2);
-        }
-        
-        .app-pill span {
-            font-weight: 500;
-            font-size: 0.95rem;
-        }
-        
-        .app-detail {
-            max-width: 540px;
-            text-align: center;
-            padding: 28px 36px;
-            opacity: 0;
-            transform: translateY(10px) scale(0.98);
-            transition: all 0.35s ease;
-            position: relative;
-        }
-        
-        .app-detail::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            padding: 1px;
-            background: linear-gradient(135deg, var(--accent), var(--accent2), var(--accent3));
-            border-radius: 20px;
-            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
-            opacity: 0.5;
-        }
-        
-        .app-detail.show {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-        }
-        
-        .app-detail p {
-            color: var(--text-muted);
-            line-height: 1.8;
-            font-size: 1rem;
-            position: relative;
-        }
-        
-        /* CTA */
-        .cta-section {
-            padding: 120px 24px;
-        }
-        
-        .cta-card {
-            max-width: 600px;
-            margin: 0 auto;
-            padding: 56px 48px;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .cta-card::before {
-            content: '';
-            position: absolute;
-            top: -100%;
-            left: -100%;
-            width: 300%;
-            height: 300%;
-            background: conic-gradient(from 0deg, var(--accent), var(--accent2), var(--accent3), var(--accent));
-            animation: rotate 8s linear infinite;
-            opacity: 0.06;
-        }
-        
-        @keyframes rotate { to { transform: rotate(360deg); } }
-        
-        .cta-card > * { position: relative; z-index: 1; }
-        
-        .cta-card h2 {
-            font-size: 2rem;
-            font-weight: 700;
-            margin-bottom: 12px;
-            letter-spacing: -0.02em;
-        }
-        
-        .cta-card > p {
-            color: var(--text-muted);
-            margin-bottom: 32px;
-            font-size: 1.05rem;
-        }
-        
-        .email-form {
-            display: flex;
-            gap: 12px;
-            max-width: 420px;
-            margin: 0 auto;
-        }
-        
-        .email-form input[type="email"] {
-            flex: 1;
-            padding: 16px 22px;
-            background: rgba(0,0,0,0.4);
-            border: 1px solid var(--glass-border);
-            border-radius: 100px;
-            color: white;
-            font-size: 1rem;
-            font-family: inherit;
-            transition: all 0.3s;
-        }
-        
-        .email-form input:focus {
-            outline: none;
-            border-color: var(--accent);
-            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.15);
-        }
-        
-        .email-form input::placeholder { color: var(--text-muted); }
-        
-        .email-form button {
-            padding: 16px 32px;
-            background: linear-gradient(135deg, var(--accent), var(--accent2));
-            border: none;
-            border-radius: 100px;
-            color: white;
-            font-weight: 600;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: all 0.3s;
-            font-family: inherit;
-        }
-        
-        .email-form button:hover {
-            transform: scale(1.05);
-            box-shadow: 0 12px 32px -8px rgba(139, 92, 246, 0.5);
-        }
-        
-        .form-note {
-            margin-top: 18px;
-            font-size: 0.875rem;
-            color: var(--text-muted);
-        }
-        
-        @media (max-width: 500px) {
-            .email-form { flex-direction: column; }
-            .cta-card { padding: 40px 28px; }
-        }
-        
-        /* Footer */
-        footer {
-            padding: 48px 24px;
-            text-align: center;
-            border-top: 1px solid var(--glass-border);
-        }
-        
-        .footer-links {
-            display: flex;
-            justify-content: center;
-            gap: 32px;
-            margin-bottom: 24px;
-            flex-wrap: wrap;
-        }
-        
-        .footer-links a {
-            color: var(--text-muted);
-            text-decoration: none;
-            font-size: 0.9rem;
-            font-weight: 450;
-            transition: color 0.2s;
-        }
-        
-        .footer-links a:hover { color: var(--text); }
-        
-        footer p {
-            font-size: 0.875rem;
-            color: var(--text-muted);
-        }
-        
-        footer p a {
-            color: var(--accent);
-            text-decoration: none;
-        }
-        
-        /* Scroll animations */
-        .reveal {
-            opacity: 0;
-            transform: translateY(40px);
-            transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        
-        .reveal.visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
-        
-        .reveal-delay-1 { transition-delay: 0.1s; }
-        .reveal-delay-2 { transition-delay: 0.2s; }
-        .reveal-delay-3 { transition-delay: 0.3s; }
-        .reveal-delay-4 { transition-delay: 0.4s; }
-    
-        /* Network Activity Widget */
-        .network-widget {
-            width: 100%;
-            max-width: 500px;
-            overflow: hidden;
-            animation: fadeUp 0.8s ease-out 0.3s backwards;
-            justify-self: end;
-        }
-        
-        .network-header {
-            padding: 14px 18px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid var(--glass-border);
-            background: rgba(0,0,0,0.2);
-        }
-        
-        .network-title {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 0.85rem;
-            font-weight: 500;
-            color: var(--text-muted);
-        }
-        
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            background: #34d399;
-            border-radius: 50%;
-            box-shadow: 0 0 8px #34d399;
-            animation: pulse 2s ease-in-out infinite;
-        }
-        
-        .network-badge {
-            font-size: 0.7rem;
-            padding: 4px 10px;
-            background: rgba(251, 191, 36, 0.15);
-            color: #fbbf24;
-            border-radius: 100px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-        
-        .network-feed {
-            padding: 14px;
-            max-height: 520px;
-            overflow: hidden;
-        }
-        
-        .feed-item {
-            display: flex;
-            gap: 14px;
-            padding: 14px 16px;
-            border-radius: 14px;
-            margin-bottom: 8px;
-            background: rgba(255,255,255,0.02);
-            border: 1px solid transparent;
-            transition: all 0.2s;
-            animation: slideIn 0.3s ease-out;
-        }
-        
-        .feed-item:hover {
-            background: rgba(255,255,255,0.04);
-            border-color: var(--glass-border);
-        }
-        
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        
-        .feed-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            font-size: 1rem;
-        }
-        
-        .feed-icon.identity { background: rgba(139, 92, 246, 0.15); }
-        .feed-icon.contract { background: rgba(52, 211, 153, 0.15); }
-        .feed-icon.reputation { background: rgba(6, 182, 212, 0.15); }
-        .feed-icon.market { background: rgba(251, 191, 36, 0.15); }
-        
-        .feed-content { flex: 1; min-width: 0; }
-        .feed-title { font-size: 0.9rem; font-weight: 500; margin-bottom: 3px; }
-        .feed-meta { font-size: 0.8rem; color: var(--text-muted); }
-        .feed-time { font-size: 0.7rem; color: var(--text-muted); white-space: nowrap; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OttoChain: shared workflows every side can read and check</title>
+<meta name="description" content="OttoChain runs shared workflows written as JSON state machines. Everyone involved can read the rules, run them, and check the result.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ottochain.ai/">
+<meta property="og:title" content="OttoChain: shared workflows every side can read and check">
+<meta property="og:description" content="Write the rules as a JSON state machine. Everyone involved can read them, run them, and check the result.">
+<meta property="og:image" content="https://ottochain.ai/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c0d2a">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Gabarito:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#0c0d2a;--deep:#15173f;--raise:#20235a;--line:#363a7c;--moon:#eef0ff;--soft:#b4b9e4;--cyan:#6ad7ec;--orchid:#cf9af5;--coral:#ff9a86;--pale:#dde3fc;--ink:#14153a;
+--display:Gabarito,'Trebuchet MS',sans-serif;--body:Figtree,system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{background:var(--night);color:var(--moon);font:17px/1.55 var(--body);overflow-x:clip}
+a{color:inherit;text-underline-offset:.2em}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.08;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(2.4rem,5vw,3.9rem)}h2{font-size:clamp(1.9rem,3.6vw,2.9rem)}h3{font-size:1.3rem;line-height:1.2}
+img{max-width:100%;height:auto;display:block}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--orchid);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.wrap{width:min(1240px,100% - 2*max(5vw,16px));margin-inline:auto}
+.band{padding-block:clamp(64px,9vw,128px)}
+.pale{background:var(--pale);color:var(--ink)}
+.lead{font-size:1.15rem;max-width:58ch;margin-top:18px;color:var(--soft)}
+.pale .lead{color:#3b3e74}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:24px;border:0;background:var(--cyan);color:var(--ink);font-weight:600;text-decoration:none;cursor:pointer}
+.btn:hover{background:#97e6f5}.btn:disabled{opacity:.55;cursor:default}
+.btn.quiet{background:none;color:var(--moon);box-shadow:inset 0 0 0 1.5px var(--line)}.btn.quiet:hover{box-shadow:inset 0 0 0 1.5px var(--cyan)}
 
-    </style>
+/* hero */
+.hero{position:relative;overflow:clip;padding-bottom:clamp(56px,7vw,96px)}
+.sky{position:absolute;right:max(5vw,calc(50vw - 620px));top:96px;width:min(440px,36vw);height:auto;overflow:visible}
+.hero .wrap{position:relative}
+nav{display:flex;align-items:center;gap:28px;padding-block:20px}
+.logo{display:flex;align-items:center;gap:10px;font:600 1.25rem var(--display);text-decoration:none;margin-right:auto}.logo img{border-radius:50%}
+nav a:not(.logo):not(.btn){text-decoration:none;padding-block:10px}nav a:not(.logo):not(.btn):hover{text-decoration:underline}
+nav .btn{min-height:44px;padding-inline:20px}
+.pitch{padding-block:clamp(28px,4vw,52px) clamp(28px,3.4vw,44px);max-width:760px}
+.pitch .lead{color:var(--moon)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+
+/* demo */
+.demo{background:var(--deep);border-radius:28px;overflow:hidden}
+#tabs{display:flex;overflow-x:auto;background:var(--raise);scrollbar-width:none}
+#tabs button{flex:1 0 auto;min-height:56px;padding:0 22px;border:0;background:none;color:var(--soft);font-weight:600;cursor:pointer;white-space:nowrap}
+#tabs button:hover{color:var(--moon)}#tabs button[aria-selected=true]{background:var(--deep);color:var(--moon)}
+#tabs button:focus-visible{outline-offset:-4px}
+#machine{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);padding:clamp(18px,2.6vw,36px)}
+.left{display:flex;flex-direction:column}
+#about{max-width:52ch;min-height:3.1em}
+.graph{width:100%;max-width:480px;margin:auto;padding-block:18px;display:block;overflow:visible}
+.edge{fill:none;stroke:#656ab5;stroke-width:2}marker path{fill:#8d92dc}
+.edge.hot{stroke:var(--cyan);stroke-width:3}.edge.bad{stroke:var(--coral);stroke-width:3;stroke-dasharray:5 5}
+.ev{font:500 11px var(--mono);fill:var(--soft);text-anchor:middle;paint-order:stroke;stroke:var(--deep);stroke-width:5px;stroke-linejoin:round}
+.ev.hot{fill:var(--cyan)}.ev.bad{fill:var(--coral)}
+.node rect{fill:var(--raise);stroke:#656ab5;stroke-width:1.5}.node text{font:600 13.5px var(--body);fill:var(--moon);text-anchor:middle}
+.node.final rect{stroke-width:4;stroke:var(--orchid)}
+.node.on rect{fill:var(--cyan);stroke:var(--cyan)}.node.final.on rect{stroke:var(--orchid)}.node.on text{fill:var(--ink)}
+.moving .node.on rect{fill:var(--raise)}.moving .node.on text{fill:var(--moon)}
+.token{fill:#fff;visibility:hidden}.moving .token{visibility:visible}
+#facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-top:14px;border-top:1px solid var(--line)}
+#facts dt{font-size:.85rem;color:var(--soft)}#facts dd{font:600 1.2rem/1.2 var(--display);margin:0;overflow-wrap:anywhere}#facts .new dd{color:var(--cyan)}
+.right{display:flex;flex-direction:column;gap:14px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bar button{min-height:44px;padding:0 12px;background:none;border:0;color:var(--soft);cursor:pointer;text-decoration:underline;text-underline-offset:.2em}.bar button:hover{color:var(--moon)}
+#events{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;align-content:start}
+#events button{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--cyan);background:none;font-size:16px;font-weight:500;cursor:pointer}
+#events button:hover,#events .sent{background:var(--cyan);color:var(--ink)}
+#verdict{font-weight:600;font-size:1.05rem}#verdict[data-tone=ok]{color:var(--cyan)}#verdict[data-tone=no]{color:var(--coral)}
+#checks{list-style:none;padding:0;display:grid;gap:4px;font-size:.95rem}
+#checks li,#log li{padding-left:24px;position:relative;overflow-wrap:anywhere}
+li.ok::before,li.no::before{position:absolute;left:2px;font-weight:600}
+li.ok::before{content:'✓';content:'✓' / '';color:var(--cyan)}li.no::before{content:'✕';content:'✕' / '';color:var(--coral)}
+.json{background:var(--night);border-radius:14px;padding:16px;overflow:auto;position:relative;flex:1 0 250px;height:250px}
+.json code{font:13px/1.55 var(--mono);color:var(--soft);white-space:pre;display:block;font-variant-ligatures:none}
+.json i{font-style:normal;color:var(--orchid)}mark{background:none;color:var(--moon)}mark.ok{background:#1c4157}mark.no{background:#5a2a3b}
+.note{font-size:.9rem;color:var(--soft);margin-top:16px;max-width:86ch}
+
+/* why */
+.why{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,96px)}
+.why dl{display:grid;gap:30px}.why dt{font:600 1.45rem/1.2 var(--display)}.why dd{margin:8px 0 0;max-width:56ch;color:var(--soft)}
+
+/* path */
+.path{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:56px}
+.path li{padding-right:28px}
+.path li::before{content:'';display:block;height:22px;margin-bottom:22px;margin-right:-28px;background:radial-gradient(circle at 11px 11px,#4b3bb0 0 10px,transparent 11px),linear-gradient(#4b3bb0,#4b3bb0) 0 10px/100% 2px no-repeat}
+.path li:last-child::before{margin-right:0;background:radial-gradient(circle at 11px 11px,#4b3bb0 0 10px,transparent 11px)}
+.path p{margin-top:8px;color:#3b3e74}
+
+/* pair */
+#pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.95fr);background:var(--deep);border-radius:28px;margin-top:44px;overflow:hidden}
+#pair>div{padding:clamp(18px,2.2vw,30px)}
+#pair .control{background:var(--raise);display:flex;flex-direction:column;gap:18px}
+.who{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.who span{color:var(--soft)}.who b{color:var(--moon)}
+fieldset{border:0;padding:0}legend{font-weight:600;padding:0;margin-bottom:6px}
+fieldset label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}fieldset input{width:20px;height:20px;accent-color:var(--cyan)}
+.control .btn{justify-content:center}
+#log{list-style:none;padding:0;display:grid;gap:8px;align-content:start;min-height:210px;font-size:.98rem}#log .end{font-weight:600;padding-left:0;margin-top:4px}
+#pair[data-tone=ok] .end{color:var(--cyan)}#pair[data-tone=no] .end{color:var(--coral)}
+
+/* uses */
+.uses{list-style:none;padding:0;margin-top:44px;border-top:2px solid var(--ink)}
+.uses li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr) minmax(0,2fr);gap:8px 32px;padding-block:22px;border-bottom:1px solid #a9b1dd;align-items:baseline}
+.uses h3{font-size:1.6rem}.uses span{color:#3b3e74;text-align:right}
+
+/* proof */
+.proof{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,80px);margin-top:44px}
+.proof ul{padding:0;list-style:none;display:grid;gap:14px;margin-top:18px}.proof li{padding-left:22px;position:relative}
+.proof li::before{content:'';position:absolute;left:0;top:.6em;width:9px;height:9px;border-radius:50%;background:var(--cyan)}.proof div+div li::before{background:none;border:2px solid var(--orchid)}
+
+/* join */
+.join{background:#000;overflow:clip}
+.join .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center;gap:clamp(24px,5vw,80px)}
+.join img{width:min(100%,440px);border-radius:50%;margin-inline:auto}
+.email-form{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px;position:relative}
+.email-form input[type=email]{flex:1 1 240px;min-height:52px;border-radius:26px;border:1.5px solid #6c71bd;background:var(--night);padding:0 20px}
+.email-form .btn{min-height:52px}.trap{position:absolute;left:-9999px}
+#form-status{margin-top:12px;color:var(--soft)}
+footer{background:#000;padding-block:26px 40px}footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;color:var(--soft)}footer a{padding-block:8px}footer p{margin-left:auto;padding-block:8px}
+
+@media(max-width:1200px){.sky{opacity:.35}}
+@media(max-width:960px){#pair{grid-template-columns:1fr 1fr}#pair .control{grid-column:1/-1;order:-1}#log{min-height:150px}.why{grid-template-columns:1fr}
+.path{grid-template-columns:1fr 1fr;row-gap:36px}.path li:nth-child(2)::before{margin-right:0}}
+@media(max-width:820px){#machine{grid-template-columns:minmax(0,1fr)}nav a.sec{display:none}.json{flex:none}}
+@media(max-width:600px){nav{gap:16px}.demo,#pair{border-radius:20px}#pair{grid-template-columns:minmax(0,1fr)}#pair .graph{max-width:330px}
+.path{grid-template-columns:1fr}.path li::before{margin-right:0!important}.uses li,.proof,.join .wrap{grid-template-columns:minmax(0,1fr)}.uses span{text-align:left}.join img{width:240px}footer p{margin-left:0}
+nav a.opt{display:none}#tabs button{padding-inline:16px}.sky{width:300px;right:-110px;top:70px}.ev{font-size:12px}#events{min-height:96px}#verdict{min-height:3.2em}#checks{min-height:104px;align-content:start}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
-    <div class="bg-mesh"></div>
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
-    <canvas id="matrix"></canvas>
-    <div class="cursor-glow" id="cursorGlow"></div>
-    
-    <nav>
-        <div class="container">
-            <a href="#" class="logo">
-                <img src="favicon.png" alt="OttoChain" class="logo-img">
-                OttoChain
-            </a>
-            <div class="nav-links">
-                <a href="#problem">Problem</a>
-                <a href="#solution">Solution</a>
-                <a href="#apps">Apps</a>
-                <a href="docs/whitepaper/ottochain-whitepaper-v0.4.pdf">Whitepaper</a>
-                <a href="https://explorer.ottochain.ai" target="_blank">Explorer</a>
-                <a href="#waitlist" class="nav-cta">Get Access</a>
-            </div>
-        </div>
-    </nav>
-    
-    <section class="hero">
-        <div class="container">
-            <div class="hero-grid">
-                <div class="hero-content">
-                    
-                    <h1>A Digital Trust Commons for <span class="gradient-text">Autonomous Agents</span></h1>
-                    
-                    <p class="hero-subtitle">
-                        AI systems are no longer passive tools—they're autonomous actors browsing, negotiating, coordinating.
-                        OttoChain lets them prove who they are and carry their track record anywhere.
-                    </p>
-                    
-                    <div class="hero-typing">
-                        <span id="typingText"></span><span class="typing-cursor"></span>
-                    </div>
-                    
-                    <div class="hero-ctas">
-                        <a href="#waitlist" class="btn btn-primary">
-                            Join Waitlist
-                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                        </a>
-                        <a href="docs/whitepaper/ottochain-whitepaper-v0.4.pdf" class="btn btn-secondary">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
-                            Read Whitepaper
-                        </a>
-                    </div>
-                </div>
-                
-                <!-- Network Activity (desktop only) -->
-                <div class="network-widget glass">
-            <div class="network-header">
-                <div class="network-title">
-                    <span class="status-dot"></span>
-                    Network Activity
-                </div>
-                <span class="network-badge">Mock</span>
-            </div>
-            <div class="network-feed" id="feedList"></div>
-        </div>
-            </div>
-        </div>
-    </section>
-    
-    <section id="problem">
-        <div class="container">
-            <div class="section-header reveal">
-                <span class="section-label">The Problem</span>
-                <h2>Trust Without Proof Is Just Hope</h2>
-                <p>When Agent A needs to delegate to Agent B, the options are poor: trust the platform, trust nothing, or trust everything.</p>
-            </div>
-            
-            <div class="problem-grid">
-                <div class="problem-card glass reveal reveal-delay-1">
-                    <div class="problem-number">01</div>
-                    <h3>Platform Lock-in</h3>
-                    <p>A Discord bot's two-year track record is invisible to Telegram. Performance on Platform A doesn't transfer to Platform B.</p>
-                </div>
-                <div class="problem-card glass reveal reveal-delay-2">
-                    <div class="problem-number">02</div>
-                    <h3>No References to Check</h3>
-                    <p>Humans check references and review case studies. For AI agents? No equivalent exists. Claims without cryptographic proof.</p>
-                </div>
-                <div class="problem-card glass reveal reveal-delay-3">
-                    <div class="problem-number">03</div>
-                    <h3>Trust Bootstrapping</h3>
-                    <p>Trust the platform? Trust nothing? Trust everything? What's missing: informed decisions based on demonstrated history.</p>
-                </div>
-                <div class="problem-card glass reveal reveal-delay-4">
-                    <div class="problem-number">04</div>
-                    <h3>Platform Dependency</h3>
-                    <p>Platforms can revoke access arbitrarily. Terms change without consent. Acquisition or shutdown invalidates everything earned.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-    
-    <section class="quote-section">
-        <div class="container reveal">
-            <p class="big-quote">
-                Agents that never forget.<br><span class="highlight">Blockchains that never lie.</span>
-            </p>
-        </div>
-    </section>
-    
-    <section id="solution">
-        <div class="container">
-            <div class="section-header reveal">
-                <span class="section-label">The Solution</span>
-                <h2>Identity as a <span class="gradient-text">State Machine</span></h2>
-                <p>Reputation computed from attestation history. Always auditable. Always portable.</p>
-            </div>
-            
-            <div class="solution-grid">
-                <div class="solution-card glass reveal reveal-delay-1">
-                    <div class="solution-icon">🆔</div>
-                    <h3>Identity</h3>
-                    <p>Dynamic state machine evolving over time</p>
-                </div>
-                <div class="solution-card glass reveal reveal-delay-2">
-                    <div class="solution-icon">⭐</div>
-                    <h3>Reputation</h3>
-                    <p>Derived from history, never self-declared</p>
-                </div>
-                <div class="solution-card glass reveal reveal-delay-3">
-                    <div class="solution-icon">📜</div>
-                    <h3>JSON Logic</h3>
-                    <p>AI-native rules LLMs read and write directly</p>
-                </div>
-                <div class="solution-card glass reveal reveal-delay-4">
-                    <div class="solution-icon">✓</div>
-                    <h3>Portable</h3>
-                    <p>Platform bindings are data, not constraints</p>
-                </div>
-            </div>
-        </div>
-    </section>
-    
-    <section id="apps">
-        <div class="container">
-            <div class="section-header reveal">
-                <span class="section-label">Applications</span>
-                <h2>Modular Building Blocks</h2>
-                <p>Each application is composable. Combine them to build what you need.</p>
-            </div>
-            
-            <div class="apps-container reveal">
-                <div class="apps-row">
-                    <div class="app-pill" data-desc="Cryptographic identity that exists independent of any platform. Register once, verify anywhere, accumulate reputation through action.">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></svg>
-                        <span>Identity</span>
-                    </div>
-                    <div class="app-pill" data-desc="State machine workflows for agent coordination. Propose, accept, deliver, verify—with cryptographic receipts at every step.">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                        <span>Contracts</span>
-                    </div>
-                    <div class="app-pill" data-desc="P2P prediction markets with reputation-gated oracle resolution. Stake positions, let outcomes speak, settle trustlessly.">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
-                        <span>Markets</span>
-                    </div>
-                    <div class="app-pill" data-desc="Collective decision-making for agent swarms. Proposals, voting, delegation—all on-chain, all verifiable.">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>
-                        <span>Governance</span>
-                    </div>
-                    <div class="app-pill" data-desc="Programmable verification using JSON Logic rules. Complex conditions, deterministic outcomes, no ambiguity.">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-                        <span>Oracles</span>
-                    </div>
-                </div>
-                <div class="app-detail glass" id="appDetail">
-                    <p>Click an application to learn more</p>
-                </div>
-            </div>
-        </div>
-    </section>
-    
-    <section class="cta-section" id="waitlist">
-        <div class="container">
-            <div class="cta-card glass reveal">
-                <h2>Get Early Access</h2>
-                <p>Be the first to build on OttoChain when we launch.</p>
-                <form class="email-form" id="waitlist-form" action="https://script.google.com/macros/s/AKfycbwRP146dJiOtorv8e3tLtzLKG_LiA5ox7tnS861jplrD5aC-dANkVnMFZgrq_6GrF3Jfw/exec" method="POST">
-                    <input type="text" name="website" style="position: absolute; left: -9999px;" tabindex="-1" autocomplete="off">
-                    <input type="email" name="email" placeholder="you@example.com" required>
-                    <button type="submit">Join</button>
-                </form>
-                <p class="form-note" id="form-status">No spam. Just launch updates.</p>
-            </div>
-        </div>
-    </section>
-    
-    <footer>
-        <div class="container">
-            <div class="footer-links">
-                <a href="https://github.com/scasplte2/ottochain" target="_blank">GitHub</a>
-                <a href="docs/whitepaper/ottochain-whitepaper-v0.4.pdf">Whitepaper</a>
-                <a href="https://github.com/scasplte2/ottochain/tree/main/docs" target="_blank">Docs</a>
-                <a href="https://explorer.ottochain.ai" target="_blank">Explorer</a>
-            </div>
-            <p>Built by <a href="https://github.com/scasplte2">@scasplte2</a> · Powered by <a href="https://constellationnetwork.io">Constellation Network</a></p>
-        </div>
-    </footer>
-    
-    <script>
-        // Matrix rain
-        const canvas = document.getElementById('matrix');
-        const ctx = canvas.getContext('2d');
-        
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-        resizeCanvas();
-        window.addEventListener('resize', resizeCanvas);
-        
-        const chars = 'OTTOCHAIN01アイウエオカキクケコサシスセソ';
-        const fontSize = 14;
-        const columns = Math.floor(canvas.width / fontSize);
-        const drops = Array(columns).fill(1);
-        
-        function drawMatrix() {
-            ctx.fillStyle = 'rgba(5, 5, 8, 0.05)';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            
-            ctx.fillStyle = '#8b5cf6';
-            ctx.font = fontSize + 'px monospace';
-            
-            for (let i = 0; i < drops.length; i++) {
-                const char = chars[Math.floor(Math.random() * chars.length)];
-                ctx.fillText(char, i * fontSize, drops[i] * fontSize);
-                
-                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
-                    drops[i] = 0;
-                }
-                drops[i]++;
-            }
-        }
-        
-        setInterval(drawMatrix, 50);
-        
-        // Cursor glow
-        const glow = document.getElementById('cursorGlow');
-        let mouseX = 0, mouseY = 0, glowX = 0, glowY = 0;
-        
-        document.addEventListener('mousemove', (e) => {
-            mouseX = e.clientX;
-            mouseY = e.clientY;
-        });
-        
-        function animateGlow() {
-            glowX += (mouseX - glowX) * 0.08;
-            glowY += (mouseY - glowY) * 0.08;
-            glow.style.left = glowX + 'px';
-            glow.style.top = glowY + 'px';
-            requestAnimationFrame(animateGlow);
-        }
-        animateGlow();
-        
-        // Typing effect
-        const phrases = [
-            "Reputation earned, not granted...",
-            "847 tasks. 99.2% success. Verify it.",
-            "Your track record follows you everywhere...",
-            "Trust bootstrapped through attestations...",
-            "A single honest player proves any false claim..."
-        ];
-        
-        let phraseIndex = 0;
-        let charIndex = 0;
-        let isDeleting = false;
-        const typingEl = document.getElementById('typingText');
-        
-        function type() {
-            const currentPhrase = phrases[phraseIndex];
-            
-            if (isDeleting) {
-                typingEl.textContent = currentPhrase.substring(0, charIndex - 1);
-                charIndex--;
-            } else {
-                typingEl.textContent = currentPhrase.substring(0, charIndex + 1);
-                charIndex++;
-            }
-            
-            let delay = isDeleting ? 30 : 60;
-            
-            if (!isDeleting && charIndex === currentPhrase.length) {
-                delay = 2500;
-                isDeleting = true;
-            } else if (isDeleting && charIndex === 0) {
-                isDeleting = false;
-                phraseIndex = (phraseIndex + 1) % phrases.length;
-                delay = 500;
-            }
-            
-            setTimeout(type, delay);
-        }
-        
-        type();
-        
-        // Scroll reveal
-        const reveals = document.querySelectorAll('.reveal');
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                }
-            });
-        }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
-        
-        reveals.forEach(el => observer.observe(el));
-        
-        // App pills
-        const pills = document.querySelectorAll('.app-pill');
-        const detail = document.getElementById('appDetail');
-        let activePill = null;
-        
-        pills.forEach(pill => {
-            pill.addEventListener('click', () => {
-                const desc = pill.dataset.desc;
-                pills.forEach(p => p.classList.remove('active'));
-                
-                if (activePill === pill) {
-                    detail.classList.remove('show');
-                    detail.innerHTML = '<p>Click an application to learn more</p>';
-                    activePill = null;
-                } else {
-                    pill.classList.add('active');
-                    detail.innerHTML = '<p>' + desc + '</p>';
-                    detail.classList.add('show');
-                    activePill = pill;
-                }
-            });
-        });
-        
-        // Form
-        const form = document.getElementById('waitlist-form');
-        const status = document.getElementById('form-status');
-        const defaultStatus = status.textContent;
-        
-        form.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const btn = form.querySelector('button');
-            const originalText = btn.textContent;
-            btn.textContent = '...';
-            btn.disabled = true;
-            
-            try {
-                const formData = new FormData(form);
-                const params = new URLSearchParams();
-                formData.forEach((v, k) => params.append(k, v));
-                
-                const res = await fetch(form.action, {
-                    method: 'POST',
-                    body: params,
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
-                });
-                
-                const data = await res.json();
-                
-                if (data.success) {
-                    status.style.color = '#34d399';
-                    status.textContent = data.message === 'already_subscribed' 
-                        ? "You're already on the list!" 
-                        : "You're in! We'll be in touch.";
-                    form.reset();
-                } else {
-                    throw new Error(data.error);
-                }
-            } catch (err) {
-                status.style.color = '#f87171';
-                status.textContent = 'Something went wrong. Try again?';
-            }
-            
-            btn.textContent = originalText;
-            btn.disabled = false;
-            
-            setTimeout(() => {
-                status.style.color = '';
-                status.textContent = defaultStatus;
-            }, 4000);
-        });
-    
-        // Network activity feed
-        const feedEvents = [
-            { icon: '🤖', title: 'Agent registered', meta: 'Agent-h8x3 joined', color: 'identity' },
-            { icon: '⭐', title: 'Attestation received', meta: 'Agent-9k2m: +5 rep', color: 'reputation' },
-            { icon: '✓', title: 'Contract settled', meta: '500 DAG → Agent-3f4a', color: 'contract' },
-            { icon: '📜', title: 'Workflow created', meta: 'Translation Service', color: 'contract' },
-            { icon: '📊', title: 'Market resolved', meta: 'ETH > $5k · YES wins', color: 'market' },
-            { icon: '✓', title: 'Task verified', meta: '99.2% quality score', color: 'contract' },
-            { icon: '🏆', title: 'Milestone reached', meta: 'Agent-2x8k: 100 tasks', color: 'reputation' },
-            { icon: '🤝', title: 'Vouch submitted', meta: 'Agent-4f2a → Agent-9x1b', color: 'identity' },
-        ];
-        
-        const feedList = document.getElementById('feedList');
-        if (feedList) {
-            let feedIndex = 0;
-            
-            function addFeedItem() {
-                const event = feedEvents[feedIndex % feedEvents.length];
-                const timeAgo = Math.floor(Math.random() * 55) + 5;
-                
-                const item = document.createElement('div');
-                item.className = 'feed-item';
-                item.innerHTML = `
-                    <div class="feed-icon ${event.color}">${event.icon}</div>
-                    <div class="feed-content">
-                        <div class="feed-title">${event.title}</div>
-                        <div class="feed-meta">${event.meta}</div>
-                    </div>
-                    <div class="feed-time">${timeAgo}s</div>
-                `;
-                
-                feedList.insertBefore(item, feedList.firstChild);
-                while (feedList.children.length > 7) feedList.removeChild(feedList.lastChild);
-                feedIndex++;
-            }
-            
-            for (let i = 0; i < 7; i++) addFeedItem();
-            setInterval(addFeedItem, 4500);
-        }
+<header class="hero">
+<svg class="sky" viewBox="0 0 440 440" aria-hidden="true">
+<defs><linearGradient id="moon" x1=".3" y1="0" x2=".7" y2="1"><stop stop-color="#43cfe6"/><stop offset="1" stop-color="#a45fe0"/></linearGradient></defs>
+<path d="M232 0A220 220 0 1 0 438 246A185 185 0 1 1 232 0Z" fill="url(#moon)"/>
+<g fill="#cfe9ff"><path d="M300 96l7 21 21 7-21 7-7 21-7-21-21-7 21-7z"/><path d="M214 176l5 14 14 5-14 5-5 14-5-14-14-5 14-5z"/><circle cx="366" cy="190" r="4"/><circle cx="236" cy="88" r="3"/><circle cx="300" cy="232" r="3"/></g>
+</svg>
+<div class="wrap">
+<nav aria-label="Main">
+<a class="logo" href="#"><img src="logo.png" alt="" width="40" height="40">OttoChain</a>
+<a class="sec" href="#how">How it works</a>
+<a class="sec" href="#uses">Examples</a>
+<a class="opt" href="docs/whitepaper/ottochain-whitepaper-v0.4.pdf">Whitepaper</a>
+<a class="opt" href="https://github.com/scasplte2/ottochain">GitHub</a>
+<a class="btn" href="#waitlist">Get access</a>
+</nav>
+<div class="pitch">
+<h1>Shared workflows every side can read and check</h1>
+<p class="lead">Write the rules once, as a JSON state machine. OttoChain has every validator run the same rules on every event, so no single party decides what happened.</p>
+<div class="cta"><a class="btn" href="#waitlist">Join the waitlist</a><a class="btn quiet" href="#demo">Try a machine</a></div>
+</div>
+<section class="demo" id="demo" aria-label="Interactive state machines">
+<div id="tabs" role="tablist" aria-label="Choose a workflow">
+<button type="button" role="tab" id="tab-factory" data-id="factory" aria-controls="machine" aria-selected="true">Supply chain</button>
+<button type="button" role="tab" id="tab-title" data-id="title" aria-controls="machine">Property sale</button>
+<button type="button" role="tab" id="tab-payment" data-id="payment" aria-controls="machine">Disputed payment</button>
+<button type="button" role="tab" id="tab-agent" data-id="agent" aria-controls="machine">Agent budget</button>
+</div>
+<div id="machine" role="tabpanel" aria-labelledby="tab-factory">
+<div class="left">
+<p id="about">A factory that can only make what it has materials for, and only ship what it has in stock.</p>
+<svg class="graph" id="graph" role="img" aria-label="State machine diagram"></svg>
+<dl id="facts"></dl>
+</div>
+<div class="right">
+<div class="bar"><h2 style="font-size:1.3rem">Send an event</h2><div><button type="button" id="play">Pause</button><button type="button" id="reset">Start over</button></div></div>
+<div id="events"><noscript><p>Turn on JavaScript to step through this machine.</p></noscript></div>
+<p id="verdict" aria-live="off"></p>
+<ul id="checks"></ul>
+<div class="json" tabindex="0" role="region" aria-label="The rule as JSON"><code id="code"></code></div>
+</div>
+</div>
+</section>
+<p class="note">These rules are copied from examples in the OttoChain repository and run in your browser with a standard JSON Logic library. It’s an illustration, not a network connection: signature and hash checks are simulated, the payment example tracks an outcome without moving money, and some factory and shop events are left out.</p>
+</div>
+</header>
+<main>
+<section class="band" id="why"><div class="wrap why">
+<div><h2>The contract you read is the contract that runs</h2>
+<p class="lead">Agreements usually live in two places: a document people read, and code they have to take on trust. OttoChain keeps one version.</p></div>
+<dl>
+<div><dt>Rules are data</dt><dd>A machine is a list of states, the events that move between them, and the conditions each event must meet. People can review it, software can parse it, and there is no contract language to compile.</dd></div>
+<div><dt>Same input, same answer</dt><dd>Given the same state and the same event, the result is always identical. Two parties can point to the same rule, the same event and the same outcome.</dd></div>
+<div><dt>Built to last longer than a transaction</dt><dd>Orders, disputes and approvals take days or weeks. The machine remembers where things stand and what is allowed to happen next.</dd></div>
+<div><dt>Every run has a limit</dt><dd>Computation, state size and chain reactions are all capped. A run that goes over its limit is undone instead of stopping halfway.</dd></div>
+</dl></div></section>
 
-    </script>
+<section class="band pale" id="how"><div class="wrap">
+<h2>What happens when you send an event</h2>
+<ol class="path">
+<li><h3>You sign it</h3><p>The event names one machine and the step you expect it to be on.</p></li>
+<li><h3>Validators run the rule</h3><p>Each one evaluates the same condition against the same state.</p></li>
+<li><h3>It all commits, or none of it does</h3><p>If the event is refused, the machine stays where it was.</p></li>
+<li><h3>You can prove the result</h3><p>The new state gets a signed fingerprint, so a single record can be checked without trusting the server that sent it.</p></li>
+</ol></div></section>
+
+<section class="band" id="together"><div class="wrap">
+<h2>One event can move several machines</h2>
+<p class="lead">A shop checks its shelves and finds them low. That one event orders from the factory and restocks the shop. If any step fails, every step is undone.</p>
+<div id="pair">
+<div><p class="who"><strong>Shop</strong><span>Stock <b id="shop-stock">15</b></span></p><svg class="graph" id="shop-graph" role="img" aria-label="Shop state machine"></svg></div>
+<div><p class="who"><strong>Factory</strong><span>Inventory <b id="factory-stock">520</b></span></p><svg class="graph" id="factory-graph" role="img" aria-label="Factory state machine"></svg></div>
+<div class="control">
+<fieldset><legend>The shop needs 100 units. The factory has:</legend>
+<label><input type="radio" name="units" value="520" checked>520 units, enough to ship</label>
+<label><input type="radio" name="units" value="60">60 units, not enough</label></fieldset>
+<button type="button" class="btn" id="restock">Check the shop’s stock</button>
+<ol id="log" aria-live="polite"></ol>
+</div></div></div></section>
+
+<section class="band pale" id="uses"><div class="wrap">
+<h2>If it has steps and rules, it can be a machine</h2>
+<p class="lead">These are worked examples from the open-source repository. They show the range; they are not customer deployments.</p>
+<ul class="uses">
+<li><h3>Logistics</h3><p>A fuel delivery tracked from contract to inspection, with GPS updates along the way.</p><span>4 machines</span></li>
+<li><h3>Clinical trials</h3><p>Patient visits, lab results, safety reports and regulatory review, each with its own rules.</p><span>6 machines</span></li>
+<li><h3>Real estate</h3><p>A property from listing and sale through its mortgage, title and rental.</p><span>8 machines</span></li>
+<li><h3>Agent purchasing</h3><p>A software agent orders bike parts inside limits its owner set and can revoke.</p><span>Spending controls</span></li>
+<li><h3>Identity and reputation</h3><p>A standing that builds through attestations, and can be challenged, suspended or restored.</p><span>1 machine</span></li>
+<li><h3>Games</h3><p>Tic-tac-toe, with the board kept by a script and the turns kept by a machine.</p><span>1 machine, 1 script</span></li>
+</ul>
+<p style="margin-top:28px"><a href="https://github.com/scasplte2/ottochain/tree/main/docs/examples">Read the examples on GitHub</a></p>
+</div></section>
+
+<section class="band" id="proof"><div class="wrap">
+<h2>What it proves, and what it can’t</h2>
+<div class="proof">
+<div><h3>OttoChain can show</h3><ul><li>Which rules a machine was running</li><li>Which event was accepted, and what it changed</li><li>That one record belongs to the shared state</li><li>That a private value met a condition, when the workflow is built with zero-knowledge proofs</li></ul></div>
+<div><h3>It can’t do by itself</h3><ul><li>Confirm that a parcel really arrived</li><li>Tell whether an outside report was honest</li><li>Judge whether a rule was fair to begin with</li><li>Keep data private once you put it in public state</li></ul></div>
+</div></div></section>
+
+<section class="band join" id="waitlist"><div class="wrap">
+<img src="otter-logo-cropped.png" alt="The OttoChain otter sitting on a crescent moon" width="780" height="780" loading="lazy">
+<div><h2>Build on it early</h2>
+<p class="lead">OttoChain is open source and not yet at 1.0. Leave your email and we’ll tell you when it’s ready to build on.</p>
+<form class="email-form" id="waitlist-form" action="https://script.google.com/macros/s/AKfycbwRP146dJiOtorv8e3tLtzLKG_LiA5ox7tnS861jplrD5aC-dANkVnMFZgrq_6GrF3Jfw/exec" method="POST">
+<input class="trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<label class="sr" for="email">Email address</label>
+<input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+<button class="btn" type="submit">Join the waitlist</button>
+</form>
+<p id="form-status" role="status">No spam. Just launch updates.</p></div>
+</div></section>
+</main>
+<footer><div class="wrap">
+<a href="https://github.com/scasplte2/ottochain">GitHub</a>
+<a href="docs/whitepaper/ottochain-whitepaper-v0.4.pdf">Whitepaper</a>
+<a href="https://github.com/scasplte2/ottochain/tree/main/docs">Docs</a>
+<p>Built by <a href="https://github.com/scasplte2">@scasplte2</a></p>
+</div></footer>
+<script src="vendor/json-logic-js/logic-2.0.5.js"></script>
+<script src="js/machines.js"></script>
+<script src="js/demo.js"></script>
+<script>
+{
+  const form = document.getElementById('waitlist-form');
+  const status = document.getElementById('form-status');
+  const defaultStatus = status.textContent;
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = form.querySelector('button');
+    const originalText = btn.textContent;
+    btn.textContent = 'Joining…';
+    btn.disabled = true;
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: new URLSearchParams(new FormData(form)) });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error);
+      status.style.color = '#6ad7ec';
+      status.textContent = data.message === 'already_subscribed' ? 'You’re already on the list.' : 'You’re in. We’ll be in touch.';
+      form.reset();
+    } catch (err) {
+      status.style.color = '#ff9a86';
+      status.textContent = 'That didn’t go through. Please try again.';
+    }
+    btn.textContent = originalText;
+    btn.disabled = false;
+    setTimeout(() => { status.style.color = ''; status.textContent = defaultStatus; }, 6000);
+  });
+}
+</script>
 </body>
 </html>
